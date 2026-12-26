@@ -34,8 +34,8 @@ def triangle_center(triangle):
 #meshPath = "D:\\OpenFOAM\\cases\\squareBend"
 #pressurePath = "D:\\OpenFOAM\\cases\\squareBend\\163\\p"
 #pressureOffset = 110000
-meshPath = "D:\\OpenFOAM\\cases\\hydro"
-pressurePath = "D:\\OpenFOAM\\cases\\hydro\\200\\p"
+meshPath = "D:\\Programming\\hydro-cfd"
+pressurePath = "D:\\Programming\\hydro-cfd\\200\\p"
 pressureOffset = 101325
 boundaryName = b"model"
 float_formatter = "{:.3f}".format
@@ -72,7 +72,16 @@ print("Integrate coords:  ", np.sum(centers * areas, axis=0))
 pressure = np.array(pressureData[owners]).reshape((numTris, 1)) - pressureOffset
 force = normals * pressure
 lift = np.sum(force * areas, axis=0)
-torque = np.sum(np.cross(centers, force*np.array([[0,0,1]])) * areas, axis=0)
+torque = np.sum(np.cross(centers, force) * areas, axis=0)
+center_of_pressure = np.sum(centers * pressure * areas, axis=0) / np.sum(pressure * areas)
+center_of_torque = np.matmul(np.linalg.pinv([[0, lift[2], -lift[1]], [-lift[2], 0, lift[0]], [lift[1], -lift[0], 0]]), torque)
+
+cp_torque = np.sum(np.cross(centers - np.array([center_of_pressure]), force) * areas, axis=0)
+ct_torque = np.sum(np.cross(centers - np.array([center_of_torque]), force) * areas, axis=0)
 
 print("Lift =           ", lift, " N")
-print("zTorque =        ", torque, " Nm")
+print("Torque =         ", torque, " Nm")
+print("CoP =            ", center_of_pressure, " m")
+print("CoT =            ", center_of_torque, " m")
+print("CoP Torque =     ", cp_torque, " Nm")
+print("CoT Torque =     ", ct_torque, " Nm")

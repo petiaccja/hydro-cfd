@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
 decomposePar
-mpirun -np 4 rhoSimpleFoam -parallel
+mpirun -np 12 rhoSimpleFoam -parallel
 reconstructPar
 #rhoSimpleFoam

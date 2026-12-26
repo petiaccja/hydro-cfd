@@ -1,0 +1,7 @@
+limitp
+{
+    type       limitPressure;
+
+    minFactor  0.1;
+    maxFactor  2;
+}
